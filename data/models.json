@@ -1,0 +1,8 @@
+[
+  {"id":"example-text","category":"text","description":"示例文本对话模型，请替换为可用模型 ID"},
+  {"id":"example-image","category":"image","description":"示例图片生成模型"},
+  {"id":"example-video","category":"video","description":"示例视频生成模型"},
+  {"id":"example-vision","category":"vision","description":"示例视觉理解模型"},
+  {"id":"example-audio","category":"audio","description":"示例音频生成模型"},
+  {"id":"example-asr","category":"asr","description":"示例语音识别模型"}
+]
