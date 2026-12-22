@@ -168,3 +168,44 @@ button{font:inherit;cursor:pointer}
 .model-row{display:flex;gap:5px;align-items:center}.model-row>.third-api-catalog-row{flex:1}
 .model-row select{width:110px}
 .third-api-result-text{white-space:pre-wrap}
+
+/* Compact independent workspace. */
+main.third-api { gap:8px; padding:14px 20px; max-width:1500px; }
+.app-heading { padding:0 0 7px; gap:10px; }
+.app-heading h1 { font-size:1.55rem; }
+.app-heading p { margin:2px 0 0; font-size:.8rem; }
+.third-api-config { padding:8px 12px; border-radius:10px; }
+.third-api-config-heading,.third-api-chat>header { gap:7px; }
+.third-api-modes button { padding:4px 9px; }
+.third-api-fields { margin-top:6px; gap:8px; }
+.third-api-field { gap:3px; }
+.third-api input,.third-api select { padding:5px 8px; }
+.third-api-save { margin-top:calc(.82rem + 3px); gap:2px; }
+.third-api-save .primary { padding:6px 10px; }
+.config-footer { margin-top:6px; gap:8px; }
+.config-footer .secondary { padding:6px 9px; }
+.third-api-selected-model { margin-top:5px; }
+.third-api-advanced { margin-top:5px; padding-top:5px; }
+.third-api-chat { padding:8px 12px; gap:7px; min-height:0; }
+.third-api-chat>header { padding-bottom:5px; }
+.third-api-workspace { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.35fr); align-items:start; gap:9px; }
+.third-api-compose { min-width:0; align-content:start; padding:8px; gap:7px; position:sticky; top:12px; }
+.third-api-compose textarea { min-height:170px; }
+.third-api-feed { min-height:200px; max-height:max(260px,calc(100vh - 230px)); padding:0 4px 0 0; }
+.third-api-exchange { grid-template-columns:minmax(0,1fr); gap:5px; margin-bottom:8px; }
+.third-api-user,.third-api-answer { padding:8px; gap:5px; }
+.third-api-file img,.third-api-file video { max-height:min(360px,45vh); }
+.third-api-empty { min-height:180px; }
+.third-api-compose-bottom { align-items:flex-start; flex-wrap:wrap; }
+.third-api-compose-bottom .primary { margin-left:auto; }
+@media(max-width:1260px) and (min-width:761px) {
+  .third-api-fields { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr) auto; }
+  .third-api-save { margin-top:calc(.82rem + 3px); }
+}
+@media(max-width:760px) {
+  main.third-api { padding:10px; }
+  .third-api-workspace { grid-template-columns:minmax(0,1fr); }
+  .third-api-compose { position:static; }
+  .third-api-feed { max-height:60vh; }
+  .third-api-compose textarea { min-height:105px; }
+}
