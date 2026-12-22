@@ -209,3 +209,94 @@ main.third-api { gap:8px; padding:14px 20px; max-width:1500px; }
   .third-api-feed { max-height:60vh; }
   .third-api-compose textarea { min-height:105px; }
 }
+
+/* Compact, viewport-sized standalone workspace. */
+main.third-api { padding:10px 16px; gap:5px; max-width:none; }
+.app-heading { padding-bottom:3px; gap:10px; }
+.app-heading h1 { font-size:1.25rem; line-height:1.25; }
+.app-heading p { font-size:.72rem; margin:0; }
+.app-heading > span { font-size:.76rem; }
+.third-api-config { padding:5px 8px; border-radius:8px; }
+.third-api h2 { font-size:.86rem; line-height:1.25; }
+.third-api-config-heading,.third-api-chat>header { gap:5px; }
+.third-api-config button { min-height:29px; font-size:.78rem; line-height:1.2; border-radius:6px; padding:3px 8px; }
+.third-api-fields { margin-top:3px; gap:6px; }
+.third-api-field { gap:2px; font-size:.73rem; line-height:1.2; }
+.third-api input,.third-api select { height:30px; padding:3px 6px; border-radius:6px; }
+.third-api-save { margin-top:calc(.73rem * 1.2 + 2px); gap:1px; }
+.config-footer { margin-top:3px; gap:6px; font-size:.73rem; }
+.balance { gap:1px; }
+.third-api-selected-model { margin-top:3px; font-size:.73rem; line-height:1.25; }
+.third-api-advanced { margin-top:3px; padding-top:3px; font-size:.73rem; }
+.third-api-chat { padding:5px 8px; gap:5px; }
+.third-api-chat>header { padding-bottom:3px; }
+.third-api-chat>header span { font-size:.73rem; }
+.third-api-compose { padding:6px; gap:5px; }
+.third-api-compose textarea { line-height:1.5; }
+.third-api-user,.third-api-answer { padding:6px; gap:4px; }
+.third-api-file figcaption { padding:4px 6px; }
+.third-api-compose-bottom { align-items:center; gap:4px; }
+.third-api-compose-bottom .primary { min-height:34px; padding:4px 10px; }
+.third-api-left { display:grid; min-width:0; }
+.third-api-viewed-prompt { display:none; }
+@media(max-width:760px) {
+  main.third-api { padding:10px; }
+  .third-api-save { margin-top:0; }
+  .third-api-config button { min-height:36px; }
+}
+/* On desktop, allocate the actual available page height to the workspace. */
+@media (min-width:761px) and (min-height:480px) {
+  main.third-api { height:100dvh; overflow:hidden; }
+  .third-api {
+    min-height:0;
+    grid-template-rows:auto auto minmax(0,1fr);
+  }
+  
+  .third-api-config { min-height:0; max-height:45dvh; overflow:auto; }
+  .third-api-chat { grid-template-rows:auto minmax(0,1fr); }
+  .third-api-workspace { min-height:0; align-items:stretch; }
+  .third-api-left { min-height:0; grid-template-rows:minmax(0,1fr); gap:5px; }
+  .third-api-left:has(.third-api-viewed-prompt) { grid-template-rows:minmax(0,1.1fr) minmax(0,1fr); }
+  .third-api-viewed-prompt {
+    display:flex; flex-direction:column; gap:5px; min-height:0;
+    border:1px solid #27506a; border-radius:8px; padding:7px;
+    background:#142c43;
+  }
+  .third-api-viewed-prompt .third-api-speaker { justify-content:space-between; flex-wrap:wrap; }
+  .third-api-viewed-prompt .third-api-speaker span { font-size:.7rem; color:#a0b5cb; font-weight:400; }
+  .third-api-viewed-prompt .third-api-prompt { overflow:auto; min-height:0; overscroll-behavior:contain; }
+  .third-api-feed .third-api-user { display:none; }
+  .third-api-compose {
+    position:static; min-height:0; align-content:stretch;
+    grid-template-rows:minmax(0,1fr) auto;
+  }
+  .third-api-compose textarea { min-height:0; height:100%; resize:none; }
+  .third-api-feed {
+    min-height:0; max-height:none; height:100%;
+    overflow:auto; overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+  }
+
+
+  .third-api-answer > p { margin:0; font-size:.78rem; }
+
+  /* A single generated image or video should fit with playback and download controls. */
+  .third-api-exchange:has(.third-api-file):not(:has(.third-api-file ~ .third-api-file)) {
+    height:100%; min-height:0;
+    grid-template-rows:minmax(0,1fr);
+  }
+  .third-api-exchange:has(.third-api-file):not(:has(.third-api-file ~ .third-api-file)) .third-api-answer {
+    height:100%; min-height:0; display:flex; flex-direction:column; overflow:auto;
+  }
+  .third-api-exchange:has(.third-api-file):not(:has(.third-api-file ~ .third-api-file)) .third-api-file {
+    flex:1 1 0; min-height:0; display:grid;
+    grid-template-rows:minmax(0,1fr) auto;
+  }
+  .third-api-exchange:has(.third-api-file):not(:has(.third-api-file ~ .third-api-file)) .third-api-file > a {
+    display:block; min-height:0;
+  }
+  .third-api-exchange:has(.third-api-file):not(:has(.third-api-file ~ .third-api-file)) .third-api-file img,
+  .third-api-exchange:has(.third-api-file):not(:has(.third-api-file ~ .third-api-file)) .third-api-file video {
+    width:100%; height:100%; min-height:0; max-height:none; object-fit:contain;
+  }
+}

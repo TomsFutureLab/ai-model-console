@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {defaultConfig,modes,type PublicConfig,type GenerationKind,type GenerationJob,type MediaOptions} from './types';
 import {categories,labels,type Category,type Model} from './models';
@@ -26,6 +26,9 @@ function App(){
   const [ready,setReady]=useState(false);
   const [prompt,setPrompt]=useState('');
   const [jobs,setJobs]=useState<GenerationJob[]>([]);
+  const [viewedJobId,setViewedJobId]=useState('');
+  const feed=useRef<HTMLDivElement>(null);
+  const previousCount=useRef(0);
   async function loadModels(){const r=await call<{models:Model[]}>('/models');setModels(r.models);}
   useEffect(()=>{
     let active=true;let timer:ReturnType<typeof setTimeout>;
@@ -35,6 +38,30 @@ function App(){
     void poll().catch(()=>{});
     return()=>{active=false;clearTimeout(timer);};
   },[]);
+  useEffect(()=>{
+    if(jobs.length>previousCount.current){
+      setViewedJobId(jobs[jobs.length-1].id);
+      feed.current?.scrollTo({top:feed.current.scrollHeight});
+    }
+    previousCount.current=jobs.length;
+  },[jobs]);
+  const viewedJob=jobs.find(job=>job.id===viewedJobId) ?? jobs[jobs.length-1];
+  function followViewedResult(){
+    const list=feed.current;
+    if(!list)return;
+    const viewport=list.getBoundingClientRect();
+    let visibleId='';
+    let visibleHeight=0;
+    for(const article of list.querySelectorAll<HTMLElement>('[data-job-id]')){
+      const bounds=article.getBoundingClientRect();
+      const height=Math.max(0,Math.min(bounds.bottom,viewport.bottom)-Math.max(bounds.top,viewport.top));
+      if(height>visibleHeight){
+        visibleHeight=height;
+        visibleId=article.dataset.jobId ?? '';
+      }
+    }
+    if(visibleId)setViewedJobId(visibleId);
+  }
   const update=(patch:Partial<PublicConfig>)=>{setConfig(c=>{
     const next={...c,...patch};
     if ((next.model!==c.model || next.kind!==c.kind) && next.kind!=='text') {
@@ -81,8 +108,14 @@ function App(){
     </section>
     <section className="third-api-chat"><header><h2>对话与生成</h2><span>{running?running+' 个任务生成中':modes[config.kind]+'模式'}</span></header>
       <div className="third-api-workspace">
+      <div className="third-api-left">
       <form className="third-api-compose" onSubmit={e=>{e.preventDefault();void send();}}><textarea aria-label="请输入生成内容" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="输入提示词…" rows={4}/><div className="third-api-compose-bottom"><small>{unsupported?'该类型暂未接入生成。':'生成请求可能产生费用，文件保存在本机 output/。'}</small><button className="primary" disabled={busy||!ready||!prompt.trim()||!config.baseUrl||(!config.hasKey&&!key)||!config.model||Boolean(unsupported)}>开始生成</button></div></form>
-      <div className="third-api-feed" aria-label="生成记录">{!jobs.length?<div className="third-api-empty"><strong>输入提示词，开始生成</strong><span>文本、图片与视频结果将在这里显示。</span></div>:jobs.map(job=><article key={job.id} className="third-api-exchange"><div className="third-api-user"><span className="third-api-speaker">我 · {modes[job.kind]}</span><div className="third-api-prompt">{job.prompt}</div></div><div className="third-api-answer"><strong>{job.model}</strong><p>{job.status==='running'?job.stage:job.status==='success'?'生成完成':'生成失败'}</p>{job.text&&<pre className="third-api-result-text">{job.text}</pre>}{job.error&&<pre className="third-api-error-body">{job.error}</pre>}{job.files.map(f=><figure className="third-api-file" key={f.name}>{f.mime.startsWith('video/')?<video controls src={api+'/media/'+f.name}/>:<img alt="生成结果" src={api+'/media/'+f.name}/>}<figcaption><a href={api+'/media/'+f.name+'?download=1'} download>下载文件</a></figcaption></figure>)}</div></article>)}</div>
+      {viewedJob&&<section className="third-api-viewed-prompt" aria-label="当前结果对应的提示词">
+        <div className="third-api-speaker">我 · {modes[viewedJob.kind]} <span>当前结果的提示词</span></div>
+        <div className="third-api-prompt" key={viewedJob.id}>{viewedJob.prompt}</div>
+      </section>}
+      </div>
+      <div className="third-api-feed" ref={feed} onScroll={followViewedResult} aria-label="生成记录">{!jobs.length?<div className="third-api-empty"><strong>输入提示词，开始生成</strong><span>文本、图片与视频结果将在这里显示。</span></div>:jobs.map(job=><article key={job.id} className="third-api-exchange" data-job-id={job.id}><div className="third-api-user"><span className="third-api-speaker">我 · {modes[job.kind]}</span><div className="third-api-prompt">{job.prompt}</div></div><div className="third-api-answer"><strong>{job.model}</strong><p>{job.status==='running'?job.stage:job.status==='success'?'生成完成':'生成失败'}</p>{job.text&&<pre className="third-api-result-text">{job.text}</pre>}{job.error&&<pre className="third-api-error-body">{job.error}</pre>}{job.files.map(f=><figure className="third-api-file" key={f.name}>{f.mime.startsWith('video/')?<video controls src={api+'/media/'+f.name}/>:<img alt="生成结果" src={api+'/media/'+f.name}/>}<figcaption><a href={api+'/media/'+f.name+'?download=1'} download>下载文件</a></figcaption></figure>)}</div></article>)}</div>
       </div>
     </section>
   </main>;
