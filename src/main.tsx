@@ -35,7 +35,13 @@ function App(){
     void poll().catch(()=>{});
     return()=>{active=false;clearTimeout(timer);};
   },[]);
-  const update=(patch:Partial<PublicConfig>)=>{setConfig(c=>({...c,...patch}));setNotice('');};
+  const update=(patch:Partial<PublicConfig>)=>{setConfig(c=>{
+    const next={...c,...patch};
+    if ((next.model!==c.model || next.kind!==c.kind) && next.kind!=='text') {
+      next.media={...next.media,[next.kind]:{...defaultConfig.media[next.kind]}};
+    }
+    return next;
+  });setNotice('');};
   function choose(model:Model){
     const kind=model.category==='vision'?'text':model.category==='text'||model.category==='image'||model.category==='video'?model.category:config.kind;
     update({model:model.id,kind});setCatalog(false);
